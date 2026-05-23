@@ -1,0 +1,747 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Sistema de Crediário - API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: clientes
+    description: Gerenciamento de clientes
+  - name: produtos
+    description: Gerenciamento de produtos
+  - name: pedidos
+    description: Gerenciamento de pedidos
+  - name: parcelas
+    description: Gerenciamento de parcelas/cobranças
+  - name: dashboard
+    description: Estatísticas do painel
+  - name: acesso
+    description: Acesso do cliente
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /dashboard:
+    get:
+      operationId: getDashboard
+      tags: [dashboard]
+      summary: Estatísticas do painel do vendedor
+      responses:
+        "200":
+          description: Estatísticas do dashboard
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /clientes:
+    get:
+      operationId: listClientes
+      tags: [clientes]
+      summary: Listar todos os clientes
+      responses:
+        "200":
+          description: Lista de clientes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Cliente"
+    post:
+      operationId: createCliente
+      tags: [clientes]
+      summary: Cadastrar novo cliente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClienteInput"
+      responses:
+        "201":
+          description: Cliente criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cliente"
+
+  /clientes/{id}:
+    get:
+      operationId: getCliente
+      tags: [clientes]
+      summary: Buscar cliente por ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Cliente encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cliente"
+        "404":
+          description: Cliente não encontrado
+    put:
+      operationId: updateCliente
+      tags: [clientes]
+      summary: Atualizar cliente
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClienteInput"
+      responses:
+        "200":
+          description: Cliente atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cliente"
+    delete:
+      operationId: deleteCliente
+      tags: [clientes]
+      summary: Excluir cliente
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Cliente excluído
+
+  /clientes/{id}/pedidos:
+    get:
+      operationId: getClientePedidos
+      tags: [clientes]
+      summary: Pedidos de um cliente específico
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Pedidos do cliente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Pedido"
+
+  /acesso:
+    post:
+      operationId: acessoCliente
+      tags: [acesso]
+      summary: Acesso do cliente via código
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcessoInput"
+      responses:
+        "200":
+          description: Cliente encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cliente"
+        "404":
+          description: Código de acesso inválido
+
+  /produtos:
+    get:
+      operationId: listProdutos
+      tags: [produtos]
+      summary: Listar todos os produtos
+      responses:
+        "200":
+          description: Lista de produtos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Produto"
+    post:
+      operationId: createProduto
+      tags: [produtos]
+      summary: Cadastrar novo produto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProdutoInput"
+      responses:
+        "201":
+          description: Produto criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Produto"
+
+  /produtos/{id}:
+    get:
+      operationId: getProduto
+      tags: [produtos]
+      summary: Buscar produto por ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Produto encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Produto"
+        "404":
+          description: Produto não encontrado
+    put:
+      operationId: updateProduto
+      tags: [produtos]
+      summary: Atualizar produto
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProdutoInput"
+      responses:
+        "200":
+          description: Produto atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Produto"
+    delete:
+      operationId: deleteProduto
+      tags: [produtos]
+      summary: Excluir produto
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Produto excluído
+
+  /pedidos:
+    get:
+      operationId: listPedidos
+      tags: [pedidos]
+      summary: Listar todos os pedidos
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: clienteId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lista de pedidos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Pedido"
+    post:
+      operationId: createPedido
+      tags: [pedidos]
+      summary: Criar novo pedido
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PedidoInput"
+      responses:
+        "201":
+          description: Pedido criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pedido"
+
+  /pedidos/{id}:
+    get:
+      operationId: getPedido
+      tags: [pedidos]
+      summary: Buscar pedido por ID com detalhes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Pedido encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PedidoDetalhado"
+        "404":
+          description: Pedido não encontrado
+
+  /pedidos/{id}/aprovar:
+    patch:
+      operationId: aprovarPedido
+      tags: [pedidos]
+      summary: Aprovar pedido aguardando aprovação
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Pedido aprovado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pedido"
+
+  /parcelas:
+    get:
+      operationId: listParcelas
+      tags: [parcelas]
+      summary: Listar parcelas com filtros
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [atrasadas, hoje, futuras, pagas, todas]
+        - name: clienteId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lista de parcelas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ParcelaDetalhada"
+
+  /parcelas/proximas:
+    get:
+      operationId: getProximasParcelas
+      tags: [parcelas]
+      summary: Parcelas dos próximos 7 dias
+      responses:
+        "200":
+          description: Parcelas próximas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ParcelaDetalhada"
+
+  /parcelas/{id}/pagar:
+    patch:
+      operationId: pagarParcela
+      tags: [parcelas]
+      summary: Marcar parcela como paga
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Parcela paga
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Parcela"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    DashboardStats:
+      type: object
+      properties:
+        totalClientes:
+          type: integer
+        vendasMes:
+          type: number
+        totalAReceber:
+          type: number
+        cobrancasAtrasadas:
+          type: integer
+        proximasParcelas:
+          type: array
+          items:
+            $ref: "#/components/schemas/ParcelaDetalhada"
+      required:
+        - totalClientes
+        - vendasMes
+        - totalAReceber
+        - cobrancasAtrasadas
+        - proximasParcelas
+
+    Cliente:
+      type: object
+      properties:
+        id:
+          type: integer
+        nome:
+          type: string
+        celular:
+          type: string
+        endereco:
+          type: string
+        codigoAcesso:
+          type: string
+        observacoes:
+          type: ["string", "null"]
+        criadoEm:
+          type: string
+      required:
+        - id
+        - nome
+        - celular
+        - endereco
+        - codigoAcesso
+        - criadoEm
+
+    ClienteInput:
+      type: object
+      properties:
+        nome:
+          type: string
+        celular:
+          type: string
+        endereco:
+          type: string
+        codigoAcesso:
+          type: string
+        observacoes:
+          type: ["string", "null"]
+      required:
+        - nome
+        - celular
+        - endereco
+        - codigoAcesso
+
+    AcessoInput:
+      type: object
+      properties:
+        codigoAcesso:
+          type: string
+      required:
+        - codigoAcesso
+
+    Produto:
+      type: object
+      properties:
+        id:
+          type: integer
+        nome:
+          type: string
+        preco:
+          type: number
+        categoria:
+          type: string
+        descricao:
+          type: ["string", "null"]
+        ativo:
+          type: boolean
+      required:
+        - id
+        - nome
+        - preco
+        - categoria
+        - ativo
+
+    ProdutoInput:
+      type: object
+      properties:
+        nome:
+          type: string
+        preco:
+          type: number
+        categoria:
+          type: string
+        descricao:
+          type: ["string", "null"]
+        ativo:
+          type: boolean
+      required:
+        - nome
+        - preco
+        - categoria
+
+    ItemPedido:
+      type: object
+      properties:
+        id:
+          type: integer
+        pedidoId:
+          type: integer
+        produtoId:
+          type: integer
+        quantidade:
+          type: integer
+        precoUnit:
+          type: number
+        produto:
+          $ref: "#/components/schemas/Produto"
+      required:
+        - id
+        - pedidoId
+        - produtoId
+        - quantidade
+        - precoUnit
+
+    Parcela:
+      type: object
+      properties:
+        id:
+          type: integer
+        pedidoId:
+          type: integer
+        numeroParcela:
+          type: integer
+        valor:
+          type: number
+        vencimento:
+          type: string
+        pago:
+          type: boolean
+        pagoEm:
+          type: ["string", "null"]
+      required:
+        - id
+        - pedidoId
+        - numeroParcela
+        - valor
+        - vencimento
+        - pago
+
+    ParcelaDetalhada:
+      type: object
+      properties:
+        id:
+          type: integer
+        pedidoId:
+          type: integer
+        numeroParcela:
+          type: integer
+        valor:
+          type: number
+        vencimento:
+          type: string
+        pago:
+          type: boolean
+        pagoEm:
+          type: ["string", "null"]
+        cliente:
+          $ref: "#/components/schemas/Cliente"
+      required:
+        - id
+        - pedidoId
+        - numeroParcela
+        - valor
+        - vencimento
+        - pago
+
+    Pedido:
+      type: object
+      properties:
+        id:
+          type: integer
+        clienteId:
+          type: integer
+        tipoPagamento:
+          type: string
+        status:
+          type: string
+        observacao:
+          type: ["string", "null"]
+        criadoEm:
+          type: string
+        valorTotal:
+          type: number
+        acrescimoPorcentagem:
+          type: ["number", "null"]
+        tipoAcrescimo:
+          type: ["string", "null"]
+        valorAcrescimo:
+          type: ["number", "null"]
+        valorTotalManual:
+          type: ["number", "null"]
+        cliente:
+          $ref: "#/components/schemas/Cliente"
+      required:
+        - id
+        - clienteId
+        - tipoPagamento
+        - status
+        - criadoEm
+        - valorTotal
+
+    PedidoDetalhado:
+      type: object
+      properties:
+        id:
+          type: integer
+        clienteId:
+          type: integer
+        tipoPagamento:
+          type: string
+        status:
+          type: string
+        observacao:
+          type: ["string", "null"]
+        criadoEm:
+          type: string
+        valorTotal:
+          type: number
+        acrescimoPorcentagem:
+          type: ["number", "null"]
+        tipoAcrescimo:
+          type: ["string", "null"]
+        valorAcrescimo:
+          type: ["number", "null"]
+        valorTotalManual:
+          type: ["number", "null"]
+        cliente:
+          $ref: "#/components/schemas/Cliente"
+        itens:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemPedido"
+        parcelas:
+          type: array
+          items:
+            $ref: "#/components/schemas/Parcela"
+      required:
+        - id
+        - clienteId
+        - tipoPagamento
+        - status
+        - criadoEm
+        - valorTotal
+        - itens
+        - parcelas
+
+    ItemPedidoInput:
+      type: object
+      properties:
+        produtoId:
+          type: integer
+        quantidade:
+          type: integer
+        precoUnit:
+          type: number
+      required:
+        - produtoId
+        - quantidade
+        - precoUnit
+
+    ParcelaInput:
+      type: object
+      properties:
+        numeroParcela:
+          type: integer
+        valor:
+          type: number
+        vencimento:
+          type: string
+      required:
+        - numeroParcela
+        - valor
+        - vencimento
+
+    PedidoInput:
+      type: object
+      properties:
+        clienteId:
+          type: integer
+        tipoPagamento:
+          type: string
+        status:
+          type: string
+        observacao:
+          type: ["string", "null"]
+        acrescimoPorcentagem:
+          type: ["number", "null"]
+        tipoAcrescimo:
+          type: ["string", "null"]
+        valorAcrescimo:
+          type: ["number", "null"]
+        valorTotalManual:
+          type: ["number", "null"]
+        itens:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemPedidoInput"
+        parcelas:
+          type: array
+          items:
+            $ref: "#/components/schemas/ParcelaInput"
+      required:
+        - clienteId
+        - tipoPagamento
+        - itens
